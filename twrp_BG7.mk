@@ -21,7 +21,7 @@ $(call inherit-product, vendor/twrp/config/common.mk)
 # Inherit from BG7 device
 $(call inherit-product, device/tecno/BG7/device.mk)
 
-PRODUCT_DEVICE := TECNO-BG7
+PRODUCT_DEVICE := BG7
 PRODUCT_NAME := twrp_BG7
 PRODUCT_BRAND := TECNO
 PRODUCT_MODEL := TECNO BG7
