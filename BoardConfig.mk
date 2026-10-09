@@ -41,17 +41,17 @@ OVERRIDE_TARGET_FLATTEN_APEX := true
 # Bootloader
 TARGET_BOOTLOADER_BOARD_NAME := BG7
 TARGET_NO_BOOTLOADER := true
-TARGET_USES_UEFI := true
 
 # DTBO
 BOARD_KERNEL_SEPARATED_DTBO := true
 
 # Display
 TARGET_SCREEN_DENSITY := 360
+TARGET_SCREEN_WIDTH := 720
+TARGET_SCREEN_HEIGHT := 1612
 
 # Kernel
 BOARD_RAMDISK_USE_LZ4 := true
-
 BOARD_BOOT_HEADER_VERSION := 4
 BOARD_KERNEL_BASE := 0x40078000
 BOARD_VENDOR_CMDLINE := bootopt=64S3,32N2,64N2
@@ -60,6 +60,8 @@ BOARD_KERNEL_OFFSET := 0x00008000
 BOARD_RAMDISK_OFFSET := 0x11a88000
 BOARD_TAGS_OFFSET := 0x07808000
 BOARD_DTB_OFFSET := 0x07808000
+BOARD_KERNEL_IMAGE_NAME := Image
+BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
 
 # Prebuilt DTB
 TARGET_PREBUILT_DTB := $(DEVICE_PATH)/prebuilt/dtb.img
@@ -73,16 +75,10 @@ BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
 BOARD_MKBOOTIMG_ARGS += --dtb_offset $(BOARD_DTB_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --dtb $(TARGET_PREBUILT_DTB)
 
-BOARD_KERNEL_IMAGE_NAME := Image
-TARGET_KERNEL_CONFIG := BG7_defconfig
-TARGET_KERNEL_SOURCE := kernel/tecno/BG7
-
-# Kernel - prebuilt
+# Kernel - prebuilt (el dtb ya se pasa por BOARD_MKBOOTIMG_ARGS, no duplicar)
 TARGET_FORCE_PREBUILT_KERNEL := true
 ifeq ($(TARGET_FORCE_PREBUILT_KERNEL),true)
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/kernel
-BOARD_MKBOOTIMG_ARGS += --dtb $(TARGET_PREBUILT_DTB)
-BOARD_INCLUDE_DTB_IN_BOOTIMG :=
 endif
 
 # Debug
@@ -98,6 +94,7 @@ BOARD_BOOTIMAGE_PARTITION_SIZE := 33554432
 BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 67108864
 BOARD_HAS_LARGE_FILESYSTEM := true
 
+# Dynamic partitions
 BOARD_SUPER_PARTITION_SIZE := 8206917632
 BOARD_SUPER_PARTITION_GROUPS := tecno_dynamic_partitions
 BOARD_TECNO_DYNAMIC_PARTITIONS_PARTITION_LIST := system vendor product system_ext
@@ -105,12 +102,10 @@ BOARD_TECNO_DYNAMIC_PARTITIONS_SIZE := 8202723328
 
 # Filesystem layout
 BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
-BOARD_SYSTEMIMAGE_PARTITION_TYPE := ext4
+BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
-
 BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := f2fs
-
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
 
@@ -126,7 +121,12 @@ BOARD_HAS_NO_SELECT_BUTTON := true
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 BOARD_SUPPRESS_SECURE_ERASE := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/root/first_stage_ramdisk/fstab.mt6765
-BOARD_RECOVERY_STORAGE_PATH := /dev/block/platform/soc/11230000.mmc
+
+# Vendor boot
+BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE := true
+BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
+TW_HAS_NO_RECOVERY_PARTITION := true
+TW_LOAD_VENDOR_BOOT_MODULES := true
 
 # Properties
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
@@ -135,12 +135,11 @@ TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 BOARD_VNDK_VERSION := current
 
 # Security patch level
-PLATFORM_VERSION := 99
+PLATFORM_VERSION := 16.1.0
 PLATFORM_VERSION_LAST_STABLE := $(PLATFORM_VERSION)
 PLATFORM_SECURITY_PATCH := 2099-12-31
 VENDOR_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
 BOOT_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
-BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
 
 # Crypto
 TW_INCLUDE_CRYPTO := true
@@ -148,39 +147,34 @@ TW_INCLUDE_CRYPTO_FBE := true
 TW_INCLUDE_FBE_METADATA_DECRYPT := true
 TW_PREPARE_DATA_MEDIA_EARLY := true
 TW_USE_FSCRYPT_POLICY := 2
-TW_FORCE_KEYMASTER_VER := 4.1
+TW_FORCE_KEYMASTER_VER := true
 OF_DEFAULT_KEYMASTER_VERSION := 4.1
 
-#metadata
+# Metadata
 BOARD_USES_METADATA_PARTITION := true
 
 # Verified Boot
 BOARD_AVB_ENABLE := true
 BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
-BOARD_AVB_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
-BOARD_AVB_RECOVERY_ALGORITHM := SHA256_RSA4096
-BOARD_AVB_RECOVERY_KEY_PATH := external/avb/test/data/testkey_rsa4096.pem
-BOARD_AVB_RECOVERY_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
-BOARD_AVB_RECOVERY_ROLLBACK_INDEX_LOCATION := 1
+BOARD_AVB_ROLLBACK_INDEX := 0
 
-# Screen
-TARGET_SCREEN_WIDTH := 720
-TARGET_SCREEN_HEIGHT := 1612
-
-# TWRP
+# TWRP / OrangeFox UI
 TW_THEME := portrait_hdpi
 TW_EXTRA_LANGUAGES := true
 TW_SCREEN_BLANK_ON_BOOT := true
 TW_INPUT_BLACKLIST := "hbtp_vm"
 TW_USE_TOOLBOX := true
 TARGET_USES_MKE2FS := true
-
 TW_FRAMERATE := 90
 TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
-TARGET_USE_CUSTOM_LUN_FILE_PATH := "/config/usb_gadget/g1/functions/mass_storage.usb0/lun.%d/file"
 TW_MAX_BRIGHTNESS := 4095
 TW_DEFAULT_BRIGHTNESS := 1200
-TW_NO_SCREEN_BLANK := true
+TARGET_USE_CUSTOM_LUN_FILE_PATH := "/config/usb_gadget/g1/functions/mass_storage.usb0/lun.%d/file"
+
+# Status bar
+TW_STATUS_ICONS_ALIGN := center
+TW_CUSTOM_CLOCK_POS := 40
+TW_CUSTOM_CPU_POS := 270
 
 # Tools
 TW_INCLUDE_FB2PNG := true
@@ -192,68 +186,33 @@ TW_INCLUDE_LPTOOLS := true
 TW_EXCLUDE_LPDUMP := true
 TW_EXCLUDE_APEX := true
 
-# Recovery-as-boot
-TW_HAS_NO_RECOVERY_PARTITION := true
-
-# Status bar
-TW_STATUS_ICONS_ALIGN := center
-TW_CUSTOM_CLOCK_POS := 40
-TW_CUSTOM_CPU_POS := 270
-
 # FastbootD
 TW_INCLUDE_FASTBOOTD := true
 
-# USB Configuration
+# USB
 TW_EXCLUDE_DEFAULT_USB_INIT := true
-
-# USB OTG
 TW_USB_STORAGE := true
 
-# Vendor boot
-BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE := true
-BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
-
-# Vendor modules
-TW_LOAD_VENDOR_BOOT_MODULES := true
-
-# Fix A/B Slot Switching & Boot Control HAL
+# HALs necesarios en recovery (sin duplicados)
 TARGET_RECOVERY_DEVICE_MODULES += \
     android.hardware.boot@1.2-impl \
     android.hardware.boot@1.2-impl.recovery \
     bootctrl.mt6765 \
-    bootctrl.mt6765.recovery
-
-# Fix Battery Percentage & Health HAL
-TARGET_RECOVERY_DEVICE_MODULES += \
+    bootctrl.mt6765.recovery \
     android.hardware.health@2.1-impl \
     android.hardware.health@2.1-impl.recovery \
-    android.hardware.health@2.1-service
-
-# FBE Gatekeeper HAL
-TARGET_RECOVERY_DEVICE_MODULES += \
+    android.hardware.health@2.1-service \
     android.hardware.gatekeeper@1.0-impl \
     android.hardware.gatekeeper@1.0-service \
-    libkeymaster_messages
-
-# Volume Daemon and Metadata FBE Tools
-TARGET_RECOVERY_DEVICE_MODULES += \
-    vndk-core \
+    libkeymaster_messages \
     ashmemd \
     ashmemd_aidl_interface-cpp \
-    libashmemd_client
-
-# Dynamic Partition Resizing Utilities
-TARGET_RECOVERY_DEVICE_MODULES += \
+    libashmemd_client \
     tune2fs \
     mke2fs \
     e2fsdroid
 
-# Version
-TW_DEVICE_VERSION := H24
-TW_USE_MODEL_HARDWARE_ID_FOR_DEVICE_ID := true
-
-# Información del Mantenedor
-OF_MAINTAINER := Ryuu
-
-# Version
+# Version / mantenedor (OF_MAINTAINER ?= respeta el valor del workflow)
 TW_DEVICE_VERSION := Ryuu
+TW_USE_MODEL_HARDWARE_ID_FOR_DEVICE_ID := true
+OF_MAINTAINER ?= Ryuu
