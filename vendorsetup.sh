@@ -22,4 +22,4 @@
 device_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 workspace_root="$(cd "${device_dir}/../../.." && pwd)"
 
-# Unset device_dir workspace_root
+unset device_dir workspace_root

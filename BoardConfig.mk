@@ -76,8 +76,8 @@ BOARD_MKBOOTIMG_ARGS += --dtb_offset $(BOARD_DTB_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --dtb $(TARGET_PREBUILT_DTB)
 
 # Kernel - prebuilt (el dtb ya se pasa por BOARD_MKBOOTIMG_ARGS, no duplicar)
+ifneq ($(wildcard $(DEVICE_PATH)/prebuilt/kernel),)
 TARGET_FORCE_PREBUILT_KERNEL := true
-ifeq ($(TARGET_FORCE_PREBUILT_KERNEL),true)
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/kernel
 endif
 
