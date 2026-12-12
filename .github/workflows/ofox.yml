@@ -20,11 +20,11 @@ on:
       DEVICE_TREE:
         description: 'OrangeFox Device Tree'
         required: true
-        default: 'https://github.com/transsion-graveyard/recovery_device_tecno_BG7'
+        default: 'https://github.com/Optimizadorww/recovery_device_tecno_BG7'
       DEVICE_TREE_BRANCH:
         description: 'OrangeFox Device Tree Branch'
         required: true
-        default: 'fox_12.1'
+        default: 'fox-12.1'
       DEVICE_PATH:
         description: 'Specify your Device Path'
         required: true
