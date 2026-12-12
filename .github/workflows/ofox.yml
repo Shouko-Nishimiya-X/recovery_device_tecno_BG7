@@ -33,15 +33,6 @@ on:
         description: 'Specify your Device Codename'
         required: true
         default: 'BG7'
-      BUILD_TARGET:
-        description: 'Specify your Build Target'
-        required: true
-        default: 'vendorboot'
-        type: choice
-        options:
-        - boot
-        - recovery
-        - vendorboot
 
 jobs:
   build:
@@ -95,25 +86,47 @@ jobs:
         source build/envsetup.sh
         export ALLOW_MISSING_DEPENDENCIES=true
         set -e
-        lunch twrp_${{ inputs.DEVICE_NAME }}-eng && make clean && mka adbd ${{ inputs.BUILD_TARGET }}image
+        lunch twrp_${{ inputs.DEVICE_NAME }}-eng && make clean && mka adbd vendorbootimage
 
-    - name: Set Release Properties
+    - name: Collect artifacts (zip + vendor_boot + sha256)
       run: |
-        echo "BUILD_DATE=$(TZ=Asia/Manila date +%Y%m%d)" >> $GITHUB_ENV
-        cd ${GITHUB_WORKSPACE}/OrangeFox/fox_${{ inputs.MANIFEST_BRANCH }}
+        set -euo pipefail
+        OUT="${GITHUB_WORKSPACE}/OrangeFox/fox_${{ inputs.MANIFEST_BRANCH }}/out/target/product/${{ inputs.DEVICE_NAME }}"
+        REL="${GITHUB_WORKSPACE}/release"
+        mkdir -p "${REL}"
 
-        DEVICE_TREE_URL="${{ inputs.DEVICE_TREE }}"
-        if [[ "${DEVICE_TREE_URL}" == *.git ]]; then
-          DEVICE_TREE_URL="${DEVICE_TREE_URL%.git}"
+        # Zip flasheable de OrangeFox
+        ZIP=$(ls -t "${OUT}"/OrangeFox*.zip 2>/dev/null | head -n1 || true)
+        [ -n "${ZIP}" ] || { echo "::error::No se encontro el zip de OrangeFox en ${OUT}"; ls -la "${OUT}"; exit 1; }
+        cp "${ZIP}" "${REL}/"
+
+        # Imagen vendor_boot
+        if [ -f "${OUT}/vendor_boot.img" ]; then
+          VB="${OUT}/vendor_boot.img"
+        else
+          VB=$(ls -t "${OUT}"/OrangeFox*.img 2>/dev/null | head -n1 || true)
         fi
-        echo "DEVICE_TREE_URL=${DEVICE_TREE_URL}" >> $GITHUB_ENV
+        [ -n "${VB}" ] || { echo "::error::No se encontro vendor_boot.img en ${OUT}"; ls -la "${OUT}"; exit 1; }
+        cp "${VB}" "${REL}/vendor_boot.img"
+
+        # Un unico archivo SHA256 para ambos
+        cd "${REL}"
+        sha256sum -- * > SHA256SUMS.txt
+        cat SHA256SUMS.txt
+        ls -la
+
+        echo "BUILD_DATE=$(TZ=America/Bogota date +%Y%m%d)" >> $GITHUB_ENV
+        URL="${{ inputs.DEVICE_TREE }}"
+        echo "DEVICE_TREE_URL=${URL%.git}" >> $GITHUB_ENV
 
     - name: Upload to Release
       uses: softprops/action-gh-release@v2
       with:
         files: |
-          OrangeFox/fox_${{ inputs.MANIFEST_BRANCH }}/out/target/product/${{ inputs.DEVICE_NAME }}/OrangeFox*.img
-          OrangeFox/fox_${{ inputs.MANIFEST_BRANCH }}/out/target/product/${{ inputs.DEVICE_NAME }}/OrangeFox*.zip
+          release/OrangeFox*.zip
+          release/vendor_boot.img
+          release/SHA256SUMS.txt
+        fail_on_unmatched_files: true
         name: OrangeFox Recovery for ${{ inputs.DEVICE_NAME }} // ${{ env.BUILD_DATE }}
         tag_name: ${{ github.run_id }}
         body: |
@@ -121,3 +134,5 @@ jobs:
           Build: fox_${{ inputs.MANIFEST_BRANCH }}
           Device: [Device Tree/Branch](${{ env.DEVICE_TREE_URL }}/tree/${{ inputs.DEVICE_TREE_BRANCH }})
           Commit: Most recent [commit](${{ env.DEVICE_TREE_URL }}/commit/${{ env.COMMIT_ID }}) during building.
+
+          Archivos: zip flasheable, `vendor_boot.img` y `SHA256SUMS.txt`.
