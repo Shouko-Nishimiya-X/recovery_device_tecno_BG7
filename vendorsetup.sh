@@ -31,3 +31,5 @@ if [ "${1:-}" = "$FDEVICE" ] || [ "${FOX_BUILD_DEVICE:-}" = "$FDEVICE" ] || echo
     export FOX_VARIANT="${FOX_VARIANT:-FBEv2}"
     export FOX_BUILD_TYPE="${FOX_BUILD_TYPE:-Unofficial}"
 fi
+
+export OF_MAINTAINER_AVATAR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/maintainer.png"
