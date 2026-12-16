@@ -7,10 +7,7 @@
 
 # Inherit from those products. Most specific first.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
-$(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
-
-# Installs gsi keys into ramdisk, to boot a developer GSI with verified boot.
-$(call inherit-product, $(SRC_TARGET_DIR)/product/gsi_keys.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/base.mk)
 
 # Enable project quotas and casefolding for emulated storage without sdcardfs
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
@@ -20,6 +17,7 @@ $(call inherit-product, vendor/twrp/config/common.mk)
 
 # Inherit from BG7 device
 $(call inherit-product, device/tecno/BG7/device.mk)
+$(call inherit-product-if-exists, device/tecno/BG7/fox_BG7.mk)
 
 PRODUCT_DEVICE := BG7
 PRODUCT_NAME := twrp_BG7

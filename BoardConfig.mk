@@ -35,9 +35,6 @@ TARGET_OTA_ASSERT_DEVICE := BG7,TECNO-BG7
 # Platform
 TARGET_BOARD_PLATFORM := mt6765
 
-# APEX
-OVERRIDE_TARGET_FLATTEN_APEX := true
-
 # Bootloader
 TARGET_BOOTLOADER_BOARD_NAME := BG7
 TARGET_NO_BOOTLOADER := true
@@ -131,9 +128,6 @@ TW_LOAD_VENDOR_BOOT_MODULES := true
 # Properties
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 
-# Treble
-BOARD_VNDK_VERSION := current
-
 # Security patch level
 PLATFORM_VERSION := 16.1.0
 PLATFORM_VERSION_LAST_STABLE := $(PLATFORM_VERSION)
@@ -216,3 +210,13 @@ TARGET_RECOVERY_DEVICE_MODULES += \
 TW_DEVICE_VERSION := Ryuu
 TW_USE_MODEL_HARDWARE_ID_FOR_DEVICE_ID := true
 OF_MAINTAINER ?= Ryuu
+
+# Android 14+: exporta las variables OF_* a Soong
+ifneq ($(wildcard bootable/recovery/orangefox_soong.mk),)
+include bootable/recovery/orangefox_soong.mk
+endif
+
+# Relajaciones del sistema de compilación (igual que miatoll)
+BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
+BUILD_BROKEN_DUP_RULES := true
+BUILD_BROKEN_USES_NETWORK := true
